@@ -1,6 +1,6 @@
 # Release checklist for factorizednoise 0.1.0
 
-**READY WITH RESTRICTIONS** pending cross-platform CI.
+**READY WITH RESTRICTIONS** pending Intel macOS CI.
 
 ## Verified locally on Windows 11 x64
 
@@ -19,10 +19,20 @@
 - [x] Checked the prepared release selector and read the live R-universe registry. No registry modification was performed.
 - [x] Committed the verified audit locally.
 
+## GitHub source and CI
+
+- [x] Reviewed the complete outgoing history and compressed vendor sources.
+- [x] Published the reviewed source to GitHub `main` and verified the commit SHA.
+- [x] Verified the rendered README, three gallery images, repository description and topics.
+- [x] Passed six-vignette builds, clean installs, installed suites, golden tests, full R checks and artifact scans on Windows and Linux (release and oldrel) and Apple Silicon (release).
+- [x] Passed strict golden tests on Windows, Linux and Apple Silicon.
+- [ ] Intel macOS package and strict golden validation. Both jobs remain in R setup.
+
+[Package checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204) · [Strict golden checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915)
+
 ## Release restrictions
 
-- [ ] Actual cross-platform CI results for Windows oldrel, Linux release and oldrel, macOS arm64 and macOS Intel.
-- [ ] R-universe build and installation from the published release.
+- [ ] Complete Intel macOS CI.
+- [ ] R-universe build and installation from the future published release.
 
-The CI workflow installs Pandoc and checks the six exported HTML files on all matrix jobs.
-The audit performed no push, publication, release tagging, registry modification or CRAN submission.
+No release tag, GitHub Release, registry modification or CRAN submission was performed.

@@ -3,8 +3,8 @@
 ## READY WITH RESTRICTIONS
 
 The release audit ran on Windows 11 x64 with R 4.6.1, Rtools45 and Rust 1.100.1.
-Cross-platform CI results are pending for Windows oldrel, Linux release and oldrel, macOS arm64,
-and macOS Intel. The package remains **READY WITH RESTRICTIONS**.
+GitHub Actions validated five package jobs across Windows x86-64, Linux x86-64 and macOS
+Apple Silicon. Intel macOS validation is still in R setup. The package remains **READY WITH RESTRICTIONS**.
 
 ## Scientific findings
 
@@ -62,14 +62,52 @@ amortize those costs and still include data handling. The high-dimensional FGN t
 FGN scaling. The experiment provides no equivalent high-dimensional ambient timings.
 [Benchmark results](benchmarks/RESULTS.md)
 
+## GitHub publication and cross-platform validation
+
+Source is public on [GitHub](https://github.com/menshikovs/factorizednoise-r) at
+`9f77094e38ece73e416c75853e57d6b2d61d96d2` (114 tracked files, three preserved commits).
+The initial README and all three embedded gallery images rendered successfully on GitHub.
+The outgoing history and compressed vendor sources were scanned. The initial historical
+report contains one generic absolute project path. No credentials, private home paths,
+or compiled DLLs were found by the scan.
+
+The [package matrix](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204)
+and [strict golden workflow](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915)
+validated that source commit. All completed package jobs built the six HTML vignettes with
+Pandoc, ran the tests from a fresh install, and scanned the source tarball and installed package.
+The [Linux Rust lint job](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143536593)
+passed formatting and Clippy with warnings denied.
+
+| Platform | R | R CMD check | Installed expectations | Golden vectors | HTML vignettes | Artifact scans |
+|---|---|---|---:|---|---:|---|
+| [Windows x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537130) | 4.6.2 | OK | 544 | Pass | 6 | Pass |
+| [Windows x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537200) | 4.5.3 | OK | 544 | Pass | 6 | Pass |
+| [Linux x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537335) | 4.6.2 | OK | 544 | Pass | 6 | Pass |
+| [Linux x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537197) | 4.5.3 | OK | 544 | Pass | 6 | Pass |
+| [macOS Apple Silicon](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537427) | 4.6.2 | OK | 544 | Pass | 6 | Pass |
+| [macOS Intel](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537216) | Release | Pending in R setup | Pending | Pending | Pending | Pending |
+
+Each completed installed suite reported zero failures, skips, errors and warnings across
+51 test blocks. The tolerance remains `1e-12` on all platforms. The strict workflow passed
+263 golden expectations each on [Windows](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143542053),
+[Linux](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143541424)
+and [macOS Apple Silicon](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143542224).
+The [Intel strict job](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143542227)
+is pending in R setup. The strict tests compare Scalar and Octonion bitwise and retain the
+existing tolerance for Quaternion. The Ubuntu release build uploaded the
+[source tarball](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/artifacts/16546843044).
+
+The local Windows pre-push run repeated the source build, full check, installed tests, Rust lint,
+strict golden tests, and both artifact scans successfully.
+
 ## Artifacts and registry
 
 - Source package `../factorizednoise-r-dist/factorizednoise_0.1.0.tar.gz`.
 - SHA-256 `b2e28e4c3f7bcf60c8adc72be25249ff82b91cefed2be1d9807a58e27c1f7ae0`, recorded in `../factorizednoise-r-dist/SHA256SUMS`.
 - The prepared R-universe entry uses `"*release"` to follow the latest GitHub release. The
-  live registry was checked read-only and contained only `termr`. The FGN-R GitHub repository
-  returned as empty, so the selector could be verified against its documentation but no release
-  was available to resolve. No registry modification was performed.
+  live registry was checked read-only and contained only `termr`. The selector was verified
+  against its documentation. A future GitHub Release is required for it to resolve FGN-R.
+  No registry modification was performed.
   [R-universe release tracking](https://docs.r-universe.dev/publish/set-up.html#tracking-custom-branches-or-releases)
   · [Live registry](https://github.com/menshikovs/menshikovs.r-universe.dev/blob/main/packages.json)
-- The audit is a local commit. There was no push, publication, release tag, or CRAN submission.
+- The source repository was pushed to GitHub. No release tag, GitHub Release or CRAN submission was created.
