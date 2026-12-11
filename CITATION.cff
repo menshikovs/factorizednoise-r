@@ -11,7 +11,7 @@ authors:
 abstract: >-
   R package with native bindings to the Rust implementation of Factorized Gradient Noise (FGN):
   samplers, batch evaluation, incremental caches, procedural helpers and tools for the covariance and
-  Axial Parity results of the accompanying article. Distributed through GitHub and R-universe.
+  Axial Parity results of the accompanying article. Source repository on GitHub.
 preferred-citation:
   type: article
   title: "Factorized Gradient Noise"

@@ -24,3 +24,14 @@
 ^\.gitignore$
 ^tools/check_vignettes[.]R$
 ^RELEASE_CHECKLIST[.]md$
+^[.]Rproj[.]user$
+^[.]Rhistory$
+^[.]RData$
+^[.]Ruserdata$
+^[.]Renviron$
+^[.]env([.]|$)
+^[.]pytest_cache$
+^__pycache__$
+^factorizednoise(_.*[.]tar[.]gz|[.]Rcheck)$
+^fresh-lib$
+^(tmp|temp)$

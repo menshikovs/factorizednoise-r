@@ -2,3 +2,20 @@ src/rust/vendor
 src/Makevars
 src/Makevars.win
 .vscode/
+
+# Local configuration, caches and R build outputs
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Rcheck/
+*.Rcheck/
+factorizednoise_*.tar.gz
+fresh-lib/
+.Renviron
+.env
+.env.*
+__pycache__/
+.pytest_cache/
+tmp/
+temp/

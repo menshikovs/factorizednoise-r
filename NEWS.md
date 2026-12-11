@@ -9,7 +9,7 @@
 - Added independent seed-and-shift measurements with bootstrap intervals across
   five dimensions. The release workflow checks all six built HTML vignettes.
 
-First release.
+Initial version.
 
 * Native R bindings (extendr) to the Rust crate `factorized-noise` 0.1.0: `fgn_scalar()`, `fgn_quaternion()`,
   `fgn_octonion()`; single-point and batch evaluation of values and analytical gradients; incremental coordinate
@@ -19,4 +19,4 @@ First release.
 * Scientific layer: ideal covariance and Axial Parity Law, empirical statistics, reproducible simulation studies and
   functional-limit simulators.
 * Cross-language verification against the golden vectors of the Rust crate.
-* Distribution: GitHub and R-universe. Not submitted to CRAN.
+* Source distribution from GitHub. R-universe installation is pending.
