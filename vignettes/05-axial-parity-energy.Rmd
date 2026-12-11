@@ -1,0 +1,50 @@
+---
+title: "Axial Parity Law and spatial energy"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Axial Parity Law and spatial energy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+## The law
+
+For two points differing by a whole lag `m` (`|m| >= 2`) along one axis, the correlation of the squared field values is,
+for large `dimension * rank`,
+
+`Corr(X^2, Y^2) = (1 + (-1)^m J) / (d R) + nu / (2 mu^2 n) + O(1/(R n) + 1/n^2)`,
+
+where `d` is 2, 4 or 8 for the scalar, quaternion and octonion architectures. Even lags correlate more than odd lags
+(`J = 0.7518`). The `fgn_axial_parity()` function returns the leading term, the exact-in-`E C^2` ratio with fourth
+cumulants set to zero, and the cumulant bound. Lags with `|m| < 2` and non-integer lags are rejected: the law is not
+proved there.
+
+```{r}
+fgn_axial_parity(lag = 2, n = 12, rank = 1, model = "scalar")
+```
+
+## Measuring it
+
+```{r}
+study <- fgn_parity_study(models = "scalar", ranks = 1, n = 10, lags = 2:5, B = 1500, bootstrap = 49, rng_seed = 1)
+study[, c("lag", "measured", "lower", "upper", "leading")]
+```
+
+The `measured` columns come from the seeded hash implementation; the `leading` column is the ideal formula. They are
+not expected to be equal, only to show the same even/odd structure.
+
+## Spatial energy
+
+The energy of one axial scan is a random variable. In the axial limit its law is `(mu / (d R)) chi^2_{dR}`: mean `mu`,
+but substantial scan-to-scan variation, because the fixed-rank axial process is not ergodic.
+
+```{r}
+e <- fgn_energy(fgn_scalar(9, 2), n = 12, B = 80, points = 400, rng_seed = 2)
+c(mean = mean(e), sd = sd(e), limit_mean = attr(e, "law")$mean, limit_sd = sqrt(attr(e, "law")$variance))
+```

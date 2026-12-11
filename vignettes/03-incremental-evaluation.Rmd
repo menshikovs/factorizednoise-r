@@ -1,0 +1,42 @@
+---
+title: "Incremental coordinate evaluation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Incremental coordinate evaluation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+A cache keeps the sampler state at a point. Changing one coordinate then costs `O(rank)` instead of `O(dimension * rank)`.
+
+```{r}
+n <- fgn_quaternion(3, rank = 2)
+p <- seq(0.1, 3.1, length.out = 64)
+cache <- fgn_cache(n, p)
+fgn_value(cache)
+fgn_update(cache, axis = 5, value = 1.25)     # axes are numbered from 1
+all.equal(fgn_value(cache), fgn_sample(n, fgn_coordinates(cache)))
+```
+
+## Semantics
+
+* A cache is a reference object: `b <- cache` shares the same state, `fgn_clone()` makes an independent copy.
+* `fgn_update_batch()` is atomic: if any edit is invalid, none is applied.
+* Many incremental updates accumulate floating-point drift; `fgn_rebuild()` recomputes the state exactly.
+* A cache cannot be saved or sent to another R process. A restored object reports `invalid FGN cache`.
+
+```{r, error = TRUE}
+a <- fgn_cache(n, p); b <- fgn_clone(a)
+fgn_update(b, 1, 9)
+c(a = fgn_coordinates(a)[1], b = fgn_coordinates(b)[1])
+fgn_update_batch(a, c(1, 99), c(0, 0))        # axis 99 is out of range: nothing changes
+fgn_coordinates(a)[1]
+restored <- unserialize(serialize(a, NULL))
+fgn_value(restored)
+```

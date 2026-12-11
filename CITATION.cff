@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article and, if relevant, this package."
+title: "factorizednoise: R bindings for Factorized Gradient Noise"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/menshikovs/factorizednoise-r"
+authors:
+  - family-names: "Meņšikovs"
+    given-names: "Akims"
+    orcid: "https://orcid.org/0009-0000-4779-7553"
+abstract: >-
+  R package with native bindings to the Rust implementation of Factorized Gradient Noise (FGN):
+  samplers, batch evaluation, incremental caches, procedural helpers and tools for the covariance and
+  Axial Parity results of the accompanying article. Distributed through GitHub and R-universe.
+preferred-citation:
+  type: article
+  title: "Factorized Gradient Noise"
+  authors:
+    - family-names: "Meņšikovs"
+      given-names: "Akims"
+  doi: "10.5281/zenodo.25058208"
+  year: 2026
+references:
+  - type: software
+    title: "factorized-noise (Rust crate, version 0.1.0)"
+    authors:
+      - family-names: "Meņšikovs"
+        given-names: "Akims"
+    repository-code: "https://github.com/menshikovs/factorized-noise"
+    license: MIT

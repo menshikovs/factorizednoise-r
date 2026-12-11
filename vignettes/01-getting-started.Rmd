@@ -1,0 +1,63 @@
+---
+title: "Getting started"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+Factorized Gradient Noise (FGN) is a lattice gradient noise whose cost and analytical gradient are linear in the
+dimension. `factorizednoise` calls the Rust implementation directly; there is no R re-implementation of the sampler.
+
+## Samplers
+
+```{r}
+noise <- fgn_scalar(seed = 42, rank = 4)
+noise
+fgn_sample(noise, c(0.137, 0.271, 0.419))
+```
+
+The three architectures are `fgn_scalar()`, `fgn_quaternion()` (both with a rank) and `fgn_octonion()` (rank one).
+Seeds are unsigned 64-bit integers. A double cannot hold every such value, so large seeds are passed as strings:
+
+```{r}
+fgn_seed(fgn_scalar("18446744073709551615"))
+```
+
+## Values and gradients
+
+```{r}
+vg <- fgn_value_gradient(noise, c(0.137, 0.271, 0.419))
+vg$value
+vg$gradient
+```
+
+## Batches
+
+A batch is a matrix with one observation per row. The whole batch is one native call and row order is preserved.
+
+```{r}
+pts <- cbind(x = seq(0, 3, length.out = 7), y = 0.5, z = 0.25)
+fgn_sample_batch(noise, pts)
+dim(fgn_gradient_batch(noise, pts))
+```
+
+Invalid input is reported with its one-based position, and nothing is evaluated:
+
+```{r, error = TRUE}
+bad <- pts; bad[3, 2] <- NA
+fgn_sample_batch(noise, bad)
+```
+
+## A picture
+
+```{r}
+img(fgn_texture(noise, 120, 120, scale = 0.04, dimension = 3), main = "fgn_texture()")
+```

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-11 12:16:32 EET",
+ "R": "R version 4.6.1 (2026-06-24 ucrt)",
+ "platform": "x86_64-w64-mingw32",
+ "os": "Windows 11 x64 (build 26100)",
+ "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+ "cores": 20,
+ "package": "0.1.0",
+ "ambient": "1.0.3",
+ "reps": 7,
+ "timer": "bench::hires_time (wall clock, seconds)",
+ "note": "per-row seconds = seconds / inner / n. Measured on one machine; not a universal claim."
+}

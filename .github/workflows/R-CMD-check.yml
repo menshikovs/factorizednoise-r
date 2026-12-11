@@ -1,0 +1,100 @@
+name: R-CMD-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: cargo fmt
+        run: cargo fmt --manifest-path src/rust/Cargo.toml --all -- --check
+      - name: cargo clippy
+        run: |
+          mkdir -p src/rust/target
+          cargo clippy --manifest-path src/rust/Cargo.toml --lib --locked -- -D warnings
+
+  check:
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, r: release}
+          - {os: windows-latest, r: oldrel-1}
+          - {os: ubuntu-latest,  r: release}
+          - {os: ubuntu-latest,  r: oldrel-1}
+          - {os: macos-latest,   r: release}
+          - {os: macos-13,       r: release}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Add the Windows GNU Rust target
+        if: runner.os == 'Windows'
+        run: rustup target add x86_64-pc-windows-gnu
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck, any::jsonlite, any::testthat
+          needs: check
+      - name: Build source tarball
+        shell: bash
+        run: |
+          R CMD build .
+          ls -l factorizednoise_*.tar.gz
+      - name: Scan the source tarball
+        shell: bash
+        run: Rscript tools/scan_artifact.R factorizednoise_*.tar.gz
+      - name: R CMD check (ordinary, no CRAN flags)
+        shell: bash
+        env:
+          _R_CHECK_FORCE_SUGGESTS_: "false"
+        run: |
+          R CMD check --no-manual factorizednoise_*.tar.gz
+      - name: Clean install of the tarball into a fresh library
+        shell: bash
+        run: |
+          mkdir fresh-lib
+          R CMD INSTALL --library=fresh-lib factorizednoise_*.tar.gz
+          Rscript tools/scan_artifact.R fresh-lib/factorizednoise
+      - name: Test the installed package (strict bit comparison where the contract allows it)
+        shell: bash
+        env:
+          FGN_STRICT_BITS: "0"
+        run: |
+          Rscript -e ".libPaths(c('fresh-lib', .libPaths())); library(testthat); library(factorizednoise); res <- as.data.frame(test_dir('tests/testthat', package = 'factorizednoise', reporter = 'summary', stop_on_failure = FALSE)); print(colSums(res[, c('nb','failed','skipped','error','warning')])); quit(status = as.integer(sum(res\$failed) + sum(res\$error) > 0))"
+      - name: Upload check output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ matrix.os }}-${{ matrix.r }}
+          path: |
+            factorizednoise.Rcheck/00check.log
+            factorizednoise.Rcheck/00install.out
+      - name: Upload tarball
+        if: matrix.os == 'ubuntu-latest' && matrix.r == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-tarball
+          path: factorizednoise_*.tar.gz

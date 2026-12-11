@@ -1,0 +1,45 @@
+---
+title: "Functional limit demonstrations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Functional limit demonstrations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+The simulators below draw from the **limit laws** of the article. They are *not* finite-dimensional FGN samplers: they never
+call the Rust sampler, and a path must not be read as a value of any finite model.
+
+## Axial Gaussian mixture
+
+Given the retained leaf paths, `Y(t) = sqrt(mu/R) sum_r <Z_r, B_r(t)>` is Gaussian; unconditionally it is a mixture. The
+scalar and octonion knot laws are simulated; the quaternion knot law is not explicit in the article and is not provided.
+
+```{r}
+tt <- seq(0, 8, length.out = 201)
+matplot(tt, t(fgn_limit_axial(tt, R = 1, B = 4, rng_seed = 1)), type = "l", lty = 1, xlab = "t", ylab = "Y(t)")
+```
+
+## Hybrid limit
+
+```{r}
+matplot(tt, t(fgn_limit_hybrid(tt, R = 2, retained = 1, B = 4, rng_seed = 2)), type = "l", lty = 1, xlab = "z", ylab = "W(z)")
+```
+
+## Joint dimension-rank limit: common versus independent shifts
+
+With common shifts (one phase `U` for all ranks) the limit is a Gaussian *mixture* over the retained phase; with independent
+shifts the covariance is deterministic.
+
+```{r}
+z <- seq(0, 6, length.out = 121)
+par(mfrow = c(1, 2))
+matplot(z, t(fgn_limit_joint(z, retained = 1, shift = "common", B = 3, rng_seed = 1)), type = "l", lty = 1, main = "common", ylab = "")
+matplot(z, t(fgn_limit_joint(z, retained = 1, shift = "independent", B = 3, rng_seed = 1)), type = "l", lty = 1, main = "independent", ylab = "")
+```

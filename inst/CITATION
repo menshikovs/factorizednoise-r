@@ -1,0 +1,17 @@
+bibentry("Manual",
+  title = "factorizednoise: R bindings for Factorized Gradient Noise",
+  author = person("Akims", "Meņšikovs"),
+  year = "2026",
+  note = paste("R package version 0.1.0.", "https://github.com/menshikovs/factorizednoise-r"),
+  textVersion = paste("Meņšikovs A (2026). factorizednoise: R bindings for Factorized Gradient Noise. R package version 0.1.0.",
+                      "https://github.com/menshikovs/factorizednoise-r")
+)
+
+bibentry("Misc",
+  title = "Factorized Gradient Noise",
+  author = person("Akims", "Meņšikovs"),
+  year = "2026",
+  publisher = "Zenodo",
+  doi = "10.5281/zenodo.25058208",
+  textVersion = "Meņšikovs A (2026). Factorized Gradient Noise. doi:10.5281/zenodo.25058208"
+)

@@ -1,0 +1,37 @@
+name: strict-bits
+
+# Same-platform bitwise comparison against the golden vectors, mirroring the Python/Rust suites.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  strict:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest, macos-13]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Add the Windows GNU Rust target
+        if: runner.os == 'Windows'
+        run: rustup target add x86_64-pc-windows-gnu
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::jsonlite, any::testthat
+          needs: check
+      - name: Install and run the golden tests with FGN_STRICT_BITS=1
+        shell: bash
+        env:
+          FGN_STRICT_BITS: "1"
+        run: |
+          mkdir fresh-lib
+          R CMD INSTALL --library=fresh-lib .
+          Rscript -e ".libPaths(c('fresh-lib', .libPaths())); library(testthat); library(factorizednoise); r <- as.data.frame(test_file('tests/testthat/test-golden.R', package = 'factorizednoise', reporter = 'summary', stop_on_failure = FALSE)); print(colSums(r[, c('nb','failed','error')])); quit(status = as.integer(sum(r\$failed) + sum(r\$error) > 0))"

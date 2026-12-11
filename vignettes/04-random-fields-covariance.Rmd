@@ -1,0 +1,47 @@
+---
+title: "Random fields and covariance"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Random fields and covariance}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+## Ideal kernels
+
+The article defines `psi`, `chi`, the stationary kernels `L` and `M` and the covariance
+`K_n(h) = (1/n) sum_i M(h_i) prod_{l != i} L(h_l)`. They are computed here by Gauss-Legendre quadrature.
+
+```{r}
+fgn_constants()
+fgn_covariance(c(0, 0, 0))               # equals mu
+fgn_covariance(c(0.5, 0.25, 0))
+fgn_covariance(c(2, 0, 0))               # zero: support is |h_i| < 2
+```
+
+`fgn_covariance(type = "phase")` gives the *phase-conditional* kernel for a fixed lattice shift `U`; its average
+over `U` uniform on `[0, 2)^n` is the stationary kernel.
+
+## Ideal, phase-conditional, empirical
+
+Three different objects must not be confused:
+
+1. the **ideal stationary** covariance of the independent-nodal model (`fgn_covariance()`);
+2. the **phase-conditional** covariance for a given shift;
+3. the **empirical seeded** covariance of the hash-based implementation, averaged over derived seeds and random shifts.
+
+```{r}
+noise <- fgn_scalar(7, rank = 2)
+lags <- cbind(h = c(0, 0.25, 0.5, 1), 0, 0)
+fgn_empirical_covariance(noise, lags, B = 1500, rng_seed = 1)
+```
+
+The `theory` column is (1); `cov` is (3) with Monte-Carlo standard error `se`. Agreement is statistical.
+These are **ensemble** statistics; no ergodicity is assumed, so a spatial average along one realization is a
+different (and in general different-valued) quantity (`fgn_variogram(type = "spatial")`).

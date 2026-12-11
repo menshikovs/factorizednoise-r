@@ -1,0 +1,30 @@
+Package: factorizednoise
+Type: Package
+Title: Factorized Gradient Noise
+Version: 0.1.0
+Authors@R: person("Akims", "Meņšikovs", email = "162325320+menshikovs@users.noreply.github.com",
+    role = c("aut", "cre", "cph"), comment = c(ORCID = "0009-0000-4779-7553"))
+Description: Native R bindings to the Rust implementation of Factorized Gradient Noise (FGN), a family of
+    lattice gradient noises whose evaluation cost and analytical gradients are linear in the dimension,
+    with incremental coordinate updates. Provides scalar, quaternion and octonion-tree samplers, batch
+    evaluation, procedural-generation helpers and tools for the covariance and Axial Parity Law results of
+    the accompanying article <doi:10.5281/zenodo.25058208>.
+License: MIT + file LICENSE
+URL: https://github.com/menshikovs/factorizednoise-r
+BugReports: https://github.com/menshikovs/factorizednoise-r/issues
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Suggests:
+    testthat (>= 3.0.0),
+    jsonlite,
+    knitr,
+    rmarkdown,
+    ggplot2,
+    ambient,
+    bench
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.74)
+Roxygen: list(markdown = TRUE)
+Config/rextendr/version: 0.5.0
+Config/roxygen2/version: 8.1.1

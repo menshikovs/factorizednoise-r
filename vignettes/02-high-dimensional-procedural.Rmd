@@ -1,0 +1,52 @@
+---
+title: "High-dimensional procedural generation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{High-dimensional procedural generation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+A 2-D image is a slice through a field of any dimension. The remaining coordinates are held fixed (default `0.5`)
+and act like extra "seeds" for the picture.
+
+```{r}
+n <- fgn_scalar(7, rank = 4)
+par(mfrow = c(1, 3), mar = c(0.2, 0.2, 1.5, 0.2))
+for (off in c(0, 0.7, 1.4)) {
+  fixed <- rep(0.5, 32); fixed[7] <- off
+  img(fgn_texture(n, 80, 80, scale = 0.05, fixed = fixed, dimension = 32), main = paste("axis 7 =", off))
+}
+```
+
+## Octaves and modes
+
+`fgn_heightmap()`, `fgn_texture()` and `fgn_volume()` accept `octaves`, `lacunarity`, `gain` and `mode`
+(`"fbm"`, `"ridged"`, `"turbulence"`). Octave `o` contributes `gain^o * g(F_o(lacunarity^o p))`, with the seed
+`(seed + 0x9E3779B97F4A7C15 * o) mod 2^64` for independent octaves.
+
+```{r}
+par(mfrow = c(1, 3), mar = c(0.2, 0.2, 1.5, 0.2))
+for (mode in c("fbm", "ridged", "turbulence")) img(fgn_texture(n, 80, 80, scale = 0.05, octaves = 4, mode = mode, dimension = 3), main = mode)
+```
+
+**Caution.** Octave sums, `abs()` and ridge transforms are nonlinear compositions. The covariance, continuity class and
+limit laws proved for the base field are *not* inherited by these outputs.
+
+## Volumes and loops
+
+```{r}
+v <- fgn_volume(n, 40, 40, 4, scale = 0.06)
+dim(v)                                   # depth x height x width
+lp <- fgn_loop(n, 40, 40, frames = 8, scale = 0.06, dimension = 4)
+dim(lp)                                  # height x width x frames; frame 8 is followed by frame 1
+```
+
+Memory: grids are evaluated in blocks of at most `block_bytes` (32 MiB by default), so the working memory is bounded
+independently of the grid size apart from the result array itself.
