@@ -75,8 +75,10 @@ More images: `docs/gallery/` (regenerate with `Rscript inst/examples/gallery.R`)
 ## Statistics and theory
 
 * `fgn_constants()`, `fgn_kernels()`, `fgn_covariance()`: ideal stationary and phase-conditional covariance of the article.
-* `fgn_axial_parity()`: the Axial Parity Law prediction (leading term, exact `E C^2` form, cumulant bound); lags
-  `|m| < 2` and non-integer lags are rejected.
+* `fgn_axial_parity()`: the fixed-rank limit, phase-corrected asymptotic expression, and finite ideal ratios
+  with and without averaged fourth cumulants for integer axial lags `|m| >= 2`.
+* `fgn_gaussian_control()`: finite observation draws from the ideal stationary Gaussian or common-shift
+  Gaussian-gradient control.
 * `fgn_ensemble()`, `fgn_empirical_covariance()`, `fgn_square_correlation()`, `fgn_variogram()`, `fgn_energy()`,
   `fgn_parity_study()`: **measurements of the seeded implementation** with a documented shift protocol. These are ensemble
   statistics over derived seeds and random shifts; single-realization spatial statistics are different objects and
@@ -84,8 +86,8 @@ More images: `docs/gallery/` (regenerate with `Rscript inst/examples/gallery.R`)
 * `fgn_limit_axial()`, `fgn_limit_hybrid()`, `fgn_limit_joint()`: simulators of the Gaussian *limit laws*. They are not
   finite-dimensional FGN samplers.
 
-Idealized predictions and seeded measurements are always kept apart: the seeded hash is not the ideal independent model,
-and agreement is statistical (see the vignettes and `docs/gallery/10_axial_parity.png` for an honest gap at finite size).
+The [axial parity audit](docs/statistical-audit.md) compares finite ideal ratios with independent
+seed-and-shift measurements and bootstrap intervals.
 
 ## Limitations
 

@@ -46,9 +46,10 @@ measurements next to the ideal predictions of \code{\link[=fgn_axial_parity]{fgn
 }
 \details{
 \strong{Seeded measurements and ideal predictions are different things.} The \code{measured} columns come from the seeded
-hash implementation averaged over \code{B} draws; the \code{leading} and \code{exact_no_cumulants} columns are the
-ideal model's formulas. They are expected to be close for large dimension and ensembles, not equal. Octonion
-rows exist only for \code{rank = 1}, the only rank the sampler implements.
+hash implementation averaged over \code{B} draws. The ideal columns are \code{leading_asymptotic},
+\code{asymptotic_with_phase} (also \code{leading}), \code{exact_no_cumulants} (the finite-dimensional
+approximation) and \code{finite_exact} (including averaged conditional cumulants).
+Octonion rows exist only for \code{rank = 1}, the only rank the sampler implements.
 }
 \examples{
 fgn_parity_study(models = c("scalar", "quaternion"), ranks = 1, n = 6, lags = 2:3, B = 200,

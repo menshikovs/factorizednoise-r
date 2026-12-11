@@ -45,3 +45,29 @@ fgn_empirical_covariance(noise, lags, B = 1500, rng_seed = 1)
 The `theory` column is (1); `cov` is (3) with Monte-Carlo standard error `se`. Agreement is statistical.
 These are **ensemble** statistics; no ergodicity is assumed, so a spatial average along one realization is a
 different (and in general different-valued) quantity (`fgn_variogram(type = "spatial")`).
+
+## Gaussian controls on the same observations
+
+Both ideal controls have covariance `K_n(h)`. The stationary control samples
+a Gaussian vector with this covariance. The Gaussian-gradient control
+draws one common lattice shift per realization and uses `K_n^U(x, y)`
+conditional on that shift. Its marginal law is a mixture. At a far axial lag,
+the stationary control has zero square correlation, and the shifted
+Gaussian-gradient control has square correlation `nu / (2*n*mu^2 + 3*nu)`.
+The example uses a small observation set because the shifted control
+constructs and factorizes a dense matrix for each draw.
+
+```{r}
+pts <- rbind(c(0, 0), c(2, 0))
+stationary <- fgn_gaussian_control(pts, B = 8000, rng_seed = 10)
+gradient <- fgn_gaussian_control(pts, "gaussian_gradient", B = 8000, rng_seed = 11)
+scalar <- fgn_ensemble(fgn_scalar(42), pts, B = 8000, rng_seed = 12)
+moments <- function(z) c(covariance = cov(z)[1, 2], square_correlation = cor(z^2)[1, 2])
+k <- fgn_constants()
+rbind(stationary_gaussian = moments(stationary),
+      gaussian_gradient = moments(gradient),
+      scalar_seeded = moments(scalar),
+      stationary_reference = c(0, 0),
+      gradient_reference = c(0, k[["nu"]] / (4 * k[["mu"]]^2 + 3 * k[["nu"]])),
+      scalar_ideal = c(0, fgn_axial_parity(2, n = 2)$ratio_exact))
+```

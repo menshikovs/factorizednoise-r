@@ -1,26 +1,28 @@
-# Release readiness checklist: factorizednoise 0.1.0
+# Release checklist for factorizednoise 0.1.0
 
-Legend: [x] done and verified locally, [ ] not done / owner action, [~] partial.
+**READY WITH RESTRICTIONS** pending cross-platform CI.
 
-## Verified locally (Windows 11 x64, R 4.6.1, Rtools45, Rust 1.100.1)
-- [x] `R CMD build` + `R CMD check --no-manual --ignore-vignettes`: Status OK (0 errors, 0 warnings, 0 notes)
-- [x] 527 expectations in 49 tests, 0 failures, run from the installed package
-- [x] golden vectors: all pass; scalar/octonion bit-identical, quaternion within 1e-12
-- [x] source tarball and installed package scanned: no absolute paths, secrets, private e-mail, stray binaries
-- [x] compiled DLL contains no build-machine paths (`--remap-path-prefix` via `tools/config.R`)
-- [x] vendored crates: 13, lockfile checksum of `factorized-noise` equals the published crate
-- [x] vignette code executes (knitr, no errors); 12 gallery images generated; benchmarks run with raw data
+## Verified locally on Windows 11 x64
 
-## Not verified (restrictions)
-- [ ] Linux, macOS and Windows-oldrel builds: workflows are written but have **never run** (nothing is pushed)
-- [ ] HTML vignette rendering: pandoc is not installed locally; CI installs it
-- [ ] full `R CMD check` including vignettes
-- [x] cargo fmt --check and clippy -D warnings pass locally (also run by CI job `rust-lint`)
-- [ ] R-universe build
+- [x] Independently reproduced the finite Scalar axial ratio and checked the historical cumulant calculations.
+- [x] Measured five dimensions at even and odd lags with independently sampled seeds and common shifts.
+- [x] Verified both Gaussian controls, including singular covariance matrices and reproducible draws.
+- [x] Built the source package and verified all six HTML vignettes inside it.
+- [x] Ran `R CMD check --no-manual` with vignette rebuilding. Status OK (0 errors, 0 warnings, 0 notes).
+- [x] Ran the installed-package tests in a fresh library. 544 expectations in 51 test blocks, 0 failures, skips, errors or warnings.
+- [x] Rechecked 820 golden points and 12 cache sequences under the existing tolerance and strict-bit contract.
+- [x] Ran Rust formatting and Clippy with warnings denied.
+- [x] Scanned the tarball and the freshly installed package with `tools/scan_artifact.R`.
+- [x] Regenerated the 12 gallery images and the axial-parity CSV.
+- [x] Preserved the raw benchmark data and verified the interpretation of the ambient comparison.
+- [x] Rebuilt the source tarball and verified its SHA-256 against `SHA256SUMS`.
+- [x] Checked the prepared release selector and read the live R-universe registry. No registry modification was performed.
+- [x] Committed the verified audit locally.
 
-## Owner actions (nothing was done automatically)
-1. Create the GitHub repository `menshikovs/factorizednoise-r` and push (`git remote add`, `git push`).
-2. Watch `R-CMD-check` and `strict-bits` (manual) on all platforms; fix anything red.
-3. Tag `v0.1.0` and create a GitHub Release.
-4. Add `registry/packages.json.entry` to `menshikovs/menshikovs.r-universe.dev/packages.json`, **keeping `termr`**.
-5. Check that the Zenodo record 10.5281/zenodo.25058208 is published before advertising the DOI.
+## Release restrictions
+
+- [ ] Actual cross-platform CI results for Windows oldrel, Linux release and oldrel, macOS arm64 and macOS Intel.
+- [ ] R-universe build and installation from the published release.
+
+The CI workflow installs Pandoc and checks the six exported HTML files on all matrix jobs.
+The audit performed no push, publication, release tagging, registry modification or CRAN submission.

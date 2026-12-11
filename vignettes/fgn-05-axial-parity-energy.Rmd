@@ -1,0 +1,60 @@
+---
+title: "Axial Parity Law and spatial energy"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Axial Parity Law and spatial energy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(factorizednoise)
+img <- function(m, ...) image(t(m)[, nrow(m):1], col = gray.colors(128), axes = FALSE, asp = nrow(m) / ncol(m), ...)
+```
+
+## The law
+
+The Axial Parity Law in Section 8.2, equations (7)–(9), applies at integer axial lags
+`|m| >= 2`. The two points have zero covariance but their squares can be correlated.
+Writing `d` for the state width (2, 4 or 8), the fixed-rank limit is
+`(1 + (-1)^m J) / (d R)`, with `J = 0.7517923`. The two-scale
+asymptotic expansion adds `nu / (2 mu^2 n)` for a common shift while
+leaving terms of order `1/(R n) + 1/n^2` in the remainder.
+
+For modest dimensions, equation (8) uses the finite conditional covariance
+second moment and variance terms. At `n = 12`, Scalar rank one and lag 2,
+the fixed-rank limit is 0.875896 and the asymptotic expression with the phase
+correction is 0.909449. The finite ratio with cumulants omitted is 0.748123.
+Including the historical averaged conditional cumulants gives 0.742425 for
+the ideal independent nodal model.
+
+```{r}
+fgn_axial_parity(lag = 2, n = 12, rank = 1, model = "scalar")
+```
+
+## Measuring it
+
+```{r}
+study <- fgn_parity_study(models = "scalar", ranks = 1, n = 12, lags = 2:3,
+                          B = 4000, bootstrap = 199, rng_seed = 1)
+study[, c("lag", "measured", "lower", "upper", "leading_asymptotic",
+          "asymptotic_with_phase", "exact_no_cumulants", "finite_exact")]
+```
+
+The seeded estimates have pointwise 95% paired bootstrap intervals. The
+release study uses 16,384 independently sampled seeds and shifts at each
+of dimensions 8, 12, 32, 128 and 512 and lags 2 and 3. Its data and protocol
+are recorded in the statistical audit. Compare the seeded estimates with
+the finite ideal ratios and their Monte Carlo uncertainty when assessing
+agreement.
+
+## Spatial energy
+
+The energy of one axial scan is a random variable. In the axial limit its law is `(mu / (d R)) chi^2_{dR}`: mean `mu`,
+but substantial scan-to-scan variation, because the fixed-rank axial process is not ergodic.
+
+```{r}
+e <- fgn_energy(fgn_scalar(9, 2), n = 12, B = 80, points = 400, rng_seed = 2)
+c(mean = mean(e), sd = sd(e), limit_mean = attr(e, "law")$mean, limit_sd = sqrt(attr(e, "law")$variance))
+```

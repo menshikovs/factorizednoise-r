@@ -23,9 +23,10 @@ Single machine, single run, one thread: **no universal performance claim is made
 * Incremental update cost is flat in dimension (about 9 us per R call, dominated by R-level overhead), while full
   re-evaluation grows with dimension. The advantage of a cache therefore appears from roughly d >= 128 for
   single-call updates (22 us vs 9 us at d=128; 56 us vs 9 us at d=512) and earlier when edits are batched.
-* **Native-call overhead is separate and large for single points:** a validated `fgn_sample()` at d=2 takes about
-  22 us (in the overhead group), the unvalidated internal call about 3 us; a one-point batch about 41 us per item, but
-  10^4 rows cost 0.13 us per row. Use the batch functions for many points; a loop of 10^4 single calls costs about 22 us per call.
+* The overhead group measures about 22 us for the validated single-point R API at d=2 and about 3 us
+  for the internal R-to-native entry point. The latter still includes the call boundary and kernel computation.
+  A one-point batch takes about 41 us, while a batch of 10^4 rows costs about 0.13 us per row.
+  Batching amortizes call, validation and allocation costs. Per-row batch measurements also include data handling.
 * Quaternion is the slowest architecture at high dimension (single sample d=512: about 1.57 ms at rank 4 vs 57 us
   scalar rank 4); octonion rank 1 is 136 us there.
 
@@ -41,5 +42,9 @@ algorithms (and noise statistics) differ. Producing 10^5 values:
 | factorizednoise scalar rank 1 | 0.138 | 0.201 |
 | factorizednoise scalar rank 4 | 0.411 | 0.602 |
 
-In 2-D and 3-D `ambient` is about 10x faster than this package on this machine. FGN's purpose is the high-dimensional
-regime, which `ambient` does not support at all; this comparison says nothing about quality or about other machines.
+`ambient` is approximately ten times faster on the measured low-dimensional
+workloads, as an order-of-magnitude summary. The specific ratio varies by
+architecture, rank and routine (for example, about 9.4–12.0x for the measured
+Perlin versus Scalar rank-one rows). The study measures FGN scaling separately
+in higher dimensions. It contains no equivalent high-dimensional ambient
+operation and supports no universal high-dimensional performance ranking.

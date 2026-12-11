@@ -22,3 +22,5 @@
 ^tools/scan_artifact\.R$
 ^NEWS_DEV\.md$
 ^\.gitignore$
+^tools/check_vignettes[.]R$
+^RELEASE_CHECKLIST[.]md$

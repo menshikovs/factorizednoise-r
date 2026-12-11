@@ -85,3 +85,34 @@ test_that("energy law", {
   expect_equal(e$variance, 2 * mu^2 / (2 * 3), tolerance = 1e-12)
   expect_equal(fgn_energy_law(1, "octonion")$variance, 2 * mu^2 / 8, tolerance = 1e-12)
 })
+
+test_that("finite axial prediction agrees with independent phase integration", {
+  # Use adaptive quadrature and the two-grade overlap for the shared axes.
+  n <- 12
+  weights <- function(t) {
+    fade <- t^3 * (10 + t * (-15 + 6 * t))
+    (1 - fade)^2 / ((1 - fade)^2 + fade^2)
+  }
+  phase_mean <- function(fun) integrate(fun, 0, 1, rel.tol = 1e-12)$value
+  v <- function(t) t^2 * weights(t) + (1 - t)^2 * (1 - weights(t))
+  mu <- phase_mean(v)
+  v2 <- phase_mean(function(t) v(t)^2)
+  shared_second <- ((n - 1) * v2 + (n - 1) * (n - 2) * mu^2) / n^2
+  total_second <- (n * v2 + n * (n - 1) * mu^2) / n^2
+  overlap <- phase_mean(function(t) weights(t)^2 + (1 - weights(t))^2)
+  numerator <- total_second - mu^2 + 2 * overlap * shared_second
+  denominator <- 3 * total_second - mu^2
+  predicted <- fgn_axial_parity(2, n)
+  expect_equal(predicted$ratio_without_cumulants, numerator / denominator, tolerance = 1e-12)
+  expect_equal(predicted$leading_asymptotic, overlap, tolerance = 1e-12)
+
+  # Average the fourth harmonic of the unmarked factors and the fourth
+  # powers of the two displacement-weighted mark coefficients.
+  harmonic <- phase_mean(function(t) 1 - 8 * weights(t) * (1 - weights(t)))
+  c4 <- phase_mean(function(t) (t^2 * weights(t))^2 + ((1 - t)^2 * (1 - weights(t)))^2)
+  rho <- 2 * overlap - 1
+  diagonal <- c4 / n * (harmonic^(n - 1) / 2 - 1.5)
+  mixed <- (n - 1) * c4 / n^2 * (rho * (harmonic^(n - 2) - 1) / 2 - 1)
+  expect_equal(predicted$ratio_exact, (numerator + mixed) / (denominator + diagonal), tolerance = 1e-12)
+  expect_true(is.na(fgn_axial_parity(2, n, d = 3)$ratio_exact))
+})

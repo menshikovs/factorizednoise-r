@@ -1,5 +1,14 @@
 # factorizednoise 0.1.0
 
+## Final scientific audit
+
+- Axial parity now reports the fixed-rank limit, phase-corrected asymptotic,
+  finite approximation, and exact ideal ratio with historical fourth cumulants.
+- Added stationary Gaussian and common-shift Gaussian-gradient control sampling
+  on finite observation sets, with a reproducible covariance comparison.
+- Added independent seed-and-shift measurements with bootstrap intervals across
+  five dimensions. The release workflow checks all six built HTML vignettes.
+
 First release.
 
 * Native R bindings (extendr) to the Rust crate `factorized-noise` 0.1.0: `fgn_scalar()`, `fgn_quaternion()`,

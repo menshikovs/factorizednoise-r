@@ -28,7 +28,8 @@ fgn_axial_parity(
 }
 \value{
 An object of class \code{fgn_parity}: a list with the elements \code{leading}, \code{expected_c2},
-\code{ratio_without_cumulants}, \code{cumulant_bound} (\code{NA} for independent shifts), the inputs and the constants.
+\code{leading_asymptotic}, \code{asymptotic_with_phase}, \code{ratio_without_cumulants}, \code{ratio_exact},
+\code{kappa_xy}, \code{kappa_xx}, \code{cumulant_bound} (\code{NA} for independent shifts), the inputs and the constants.
 }
 \description{
 Theoretical square correlation \code{Corr(X^2, Y^2)} of the ideal field at two points \code{x} and \verb{y = x + m e_j}
@@ -46,14 +47,25 @@ Let \code{d} be the state width (2, 4 and 8 for the scalar, quaternion and octon
 With \strong{independent rank shifts} the terms \code{nu/n} and \verb{3 nu/n} are divided by \code{R} and \verb{E C^2} is unchanged
 (the cumulant corrections are \code{1/R} times an average of single-rank corrections).
 
-The function returns, clearly separated:
+The two-scale expansion in Section 8.2, equation (9), retains the phase contribution but leaves
+other terms of order \verb{1/(R n)} in its remainder. At fixed rank the phase term alone does not give
+the full first-order correction. For modest dimensions use the finite-dimensional comparisons.
+
+The function returns:
 \itemize{
-\item \code{leading}: the asymptotic prediction (the first two terms);
+\item \code{leading_asymptotic}: the fixed-rank limit;
+\item \code{asymptotic_with_phase}: the two displayed terms of equation (9) (\code{leading} is its existing alias);
 \item \code{expected_c2}: the exact value of \verb{E C^2};
 \item \code{ratio_without_cumulants}: the exact ratio \strong{with the fourth-cumulant corrections \code{kappa} set to zero};
 it differs from the true correlation by terms of order \verb{1/(R n)}, bounded in the common-shift case by
 \verb{cumulant_bound = (d + 3) / (R n)} for the concrete standardized marks (\code{M4 = d}) for each cumulant.
 }
+
+The finite-dimensional ratio including averaged conditional cumulants is returned as \code{ratio_exact}
+for the original Scalar, Quaternion and Octonion marked laws, with \code{kappa_xy} and \code{kappa_xx}.
+These formulas use the historical fourth-moment audit. They apply to the ideal independent nodal
+laws, including the independent-rank extension. An explicit width different from the selected
+architecture's width leaves all three exact fields \code{NA}.
 }
 \section{Scope}{
 

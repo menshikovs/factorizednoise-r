@@ -88,14 +88,31 @@ legend("topright", c("theory, axial", "ensemble, axial", "theory, diagonal (n = 
 dev.off()
 
 # 10. Axial Parity Law -------------------------------------------------------------------------------------------------
-study <- fgn_parity_study(models = "scalar", ranks = 1, n = 12, lags = 2:7, B = 4000, bootstrap = 99, rng_seed = 1)
-png_to("10_axial_parity.png", 1000, 600); par(mar = c(4, 4, 3, 1))
-plot(study$lag, study$leading, type = "b", pch = 1, lwd = 2, ylim = c(0, 1.05), xlab = "axial lag m", ylab = "Corr(X^2, Y^2)",
-     main = "Axial Parity: even lags correlate more than odd lags (scalar, rank 1, n = 12)")
-points(study$lag, study$measured, pch = 19, col = "#1b6ca8")
-arrows(study$lag, study$lower, study$lag, study$upper, length = 0.03, angle = 90, code = 3, col = "#1b6ca8")
-legend("topright", c("ideal leading prediction", "seeded ensemble, 95% bootstrap"), pch = c(1, 19), lty = c(1, NA),
-       col = c("black", "#1b6ca8"), bty = "n")
+source(system.file("examples", "axial-parity-study.R", package = "factorizednoise"), local = TRUE)
+study <- axial_parity_audit()
+write.csv(study, file.path(out, "10_axial_parity.csv"), row.names = FALSE)
+png_to("10_axial_parity.png", 1200, 690); par(mfrow = c(1, 2), mar = c(4, 4, 3, 1), oma = c(4, 0, 1, 0))
+cols <- c("#71717A", "#835193", "#C25B18", "#167865", "#1B6CA8")
+types <- c(3, 4, 2, 1)
+for (lag in c(2, 3)) {
+  panel <- study[study$lag == lag, ]
+  curves <- panel[c("leading_asymptotic", "asymptotic_with_phase",
+                    "finite_without_cumulants", "finite_exact")]
+  ylim <- range(curves, panel$lower, panel$upper) + c(-1, 1) * 0.015
+  matplot(panel$n, curves, log = "x", xaxt = "n", type = "l", lty = types,
+          lwd = 2, col = cols, ylim = ylim, xlab = "Dimension n",
+          ylab = "Correlation of squared values", main = paste("Scalar rank 1, axial lag", lag))
+  axis(1, at = panel$n, labels = panel$n)
+  arrows(panel$n, panel$lower, panel$n, panel$upper, length = 0.04, angle = 90, code = 3, col = cols[5])
+  points(panel$n, panel$measured, pch = 19, col = cols[5])
+  if (lag == 2) {
+    legend("bottomright", c("Fixed-rank limit", "Asymptotic with phase", "Finite, cumulants omitted",
+                            "Finite, including cumulants", "Seeded, 95% bootstrap"),
+           col = cols, lty = c(types, NA), lwd = 2, pch = c(rep(NA, 4), 19), bty = "n", cex = 0.86)
+  }
+}
+mtext("16,384 independent seed-and-shift draws per configuration; 999 paired bootstrap resamples",
+      side = 1, outer = TRUE, line = 1)
 dev.off()
 
 # 11. Spatial energy ------------------------------------------------------------------------------------------------------

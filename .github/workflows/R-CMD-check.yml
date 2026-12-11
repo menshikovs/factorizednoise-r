@@ -39,7 +39,7 @@ jobs:
           - {os: ubuntu-latest,  r: release}
           - {os: ubuntu-latest,  r: oldrel-1}
           - {os: macos-latest,   r: release}
-          - {os: macos-13,       r: release}
+          - {os: macos-15-intel,       r: release}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -56,13 +56,14 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::jsonlite, any::testthat
+          extra-packages: any::rcmdcheck, any::jsonlite, any::testthat, any::knitr, any::rmarkdown
           needs: check
       - name: Build source tarball
         shell: bash
         run: |
+          Rscript -e 'stopifnot(rmarkdown::pandoc_available())'
           R CMD build .
-          ls -l factorizednoise_*.tar.gz
+          Rscript tools/check_vignettes.R factorizednoise_*.tar.gz
       - name: Scan the source tarball
         shell: bash
         run: Rscript tools/scan_artifact.R factorizednoise_*.tar.gz

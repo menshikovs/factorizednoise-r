@@ -234,8 +234,11 @@ covariance_row <- function(h, x, phase, type) {
   if (is.null(x) || is.null(phase)) stop("`x` and `phase` are required for type = \"phase\"", call. = FALSE)
   if (length(x) != n || length(phase) != n) stop("`x` and `phase` must have the length of `h`", call. = FALSE)
   z <- x + phase
-  w <- z + h
-  marked_product(fgn_kernels(z, "M0", w), fgn_kernels(z, "L0", w)) / n
+  phase_covariance_points(z, z + h)
+}
+
+phase_covariance_points <- function(z, w) {
+  marked_product(fgn_kernels(z, "M0", w), fgn_kernels(z, "L0", w)) / length(z)
 }
 
 state_width <- c(scalar = 2L, quaternion = 4L, octonion = 8L)
@@ -256,13 +259,24 @@ state_width <- c(scalar = 2L, quaternion = 4L, octonion = 8L)
 #' With **independent rank shifts** the terms `nu/n` and `3 nu/n` are divided by `R` and `E C^2` is unchanged
 #' (the cumulant corrections are `1/R` times an average of single-rank corrections).
 #'
-#' The function returns, clearly separated:
+#' The two-scale expansion in Section 8.2, equation (9), retains the phase contribution but leaves
+#' other terms of order `1/(R n)` in its remainder. At fixed rank the phase term alone does not give
+#' the full first-order correction. For modest dimensions use the finite-dimensional comparisons.
 #'
-#' * `leading`: the asymptotic prediction (the first two terms);
+#' The function returns:
+#'
+#' * `leading_asymptotic`: the fixed-rank limit;
+#' * `asymptotic_with_phase`: the two displayed terms of equation (9) (`leading` is its existing alias);
 #' * `expected_c2`: the exact value of `E C^2`;
 #' * `ratio_without_cumulants`: the exact ratio **with the fourth-cumulant corrections `kappa` set to zero**;
 #'   it differs from the true correlation by terms of order `1/(R n)`, bounded in the common-shift case by
 #'   `cumulant_bound = (d + 3) / (R n)` for the concrete standardized marks (`M4 = d`) for each cumulant.
+#'
+#' The finite-dimensional ratio including averaged conditional cumulants is returned as `ratio_exact`
+#' for the original Scalar, Quaternion and Octonion marked laws, with `kappa_xy` and `kappa_xx`.
+#' These formulas use the historical fourth-moment audit. They apply to the ideal independent nodal
+#' laws, including the independent-rank extension. An explicit width different from the selected
+#' architecture's width leaves all three exact fields `NA`.
 #'
 #' @section Scope:
 #' Lags with `|m| < 2` (including `m = 0` and non-integer lags), `n < 2` and non-integer `R`, `n` are rejected:
@@ -279,7 +293,8 @@ state_width <- c(scalar = 2L, quaternion = 4L, octonion = 8L)
 #' @param d Optional state width overriding `model` (a positive whole number).
 #' @param shift `"common"` or `"independent"` rank shifts.
 #' @return An object of class `fgn_parity`: a list with the elements `leading`, `expected_c2`,
-#'   `ratio_without_cumulants`, `cumulant_bound` (`NA` for independent shifts), the inputs and the constants.
+#'   `leading_asymptotic`, `asymptotic_with_phase`, `ratio_without_cumulants`, `ratio_exact`,
+#'   `kappa_xy`, `kappa_xx`, `cumulant_bound` (`NA` for independent shifts), the inputs and the constants.
 #' @references Menšikovs, A. (2026), <https://doi.org/10.5281/zenodo.25058208>, Axial Parity Law.
 #' @seealso [fgn_square_correlation()], [fgn_constants()]
 #' @examples
@@ -310,8 +325,14 @@ fgn_axial_parity <- function(lag, n, rank = 1, model = c("scalar", "quaternion",
   a_m <- (1 + sign_m * j) / width
   c2 <- a_m / (rank * n^2) * ((n - 1)^2 * mu^2 + (n - 1) * nu)
   r_shift <- if (shift == "common") 1 else rank
-  leading <- (1 + sign_m * j) / (width * rank) + nu / (2 * mu^2 * n * r_shift)
-  ratio <- (nu / (n * r_shift) + 2 * c2) / (2 * mu^2 + 3 * nu / (n * r_shift))
+  leading_asymptotic <- a_m / rank
+  leading <- leading_asymptotic + nu / (2 * mu^2 * n * r_shift)
+  numerator <- nu / (n * r_shift) + 2 * c2
+  denominator <- 2 * mu^2 + 3 * nu / (n * r_shift)
+  kappa <- c(xx = NA_real_, xy = NA_real_)
+  if (width == state_width[[model]]) {
+    kappa <- axial_cumulants(model, n, rank, j, sign_m)
+  }
   note <- NULL
   if (is.null(d) && model == "octonion" && rank > 1) {
     note <- paste("rank > 1 for the octonion tree is a mathematical prediction (averaging independent",
@@ -319,21 +340,53 @@ fgn_axial_parity <- function(lag, n, rank = 1, model = c("scalar", "quaternion",
   }
   structure(
     list(lag = lag, n = n, rank = rank, d = width, model = model, shift = shift,
-         leading = leading, expected_c2 = c2, ratio_without_cumulants = ratio,
+         leading = leading, leading_asymptotic = leading_asymptotic,
+         asymptotic_with_phase = leading, expected_c2 = c2,
+         ratio_without_cumulants = numerator / denominator,
+         ratio_exact = (numerator + kappa[["xy"]]) / (denominator + kappa[["xx"]]),
+         kappa_xy = kappa[["xy"]], kappa_xx = kappa[["xx"]],
          cumulant_bound = if (shift == "common") (width + 3) / (rank * n) else NA_real_,
          constants = const, note = note),
     class = "fgn_parity"
   )
 }
 
+# Averaged conditional fourth cumulants from the research Phase XX mathematical
+# audit, section on finite fourth moments. The two scale factors count all
+# marked axes at one point and only shared marked axes at a distant axial pair.
+axial_cumulants <- function(model, n, rank, j, sign_m) {
+  if (is.null(constants_cache$c4)) {
+    constants_cache$c4 <- 2 * integrate_gl(function(t) chi(t)^4, 0, 1, 64L)
+  }
+  c4 <- constants_cache$c4
+  rho <- sign_m * j
+  factors <- switch(model,
+    scalar = {
+      eta <- 2 * j - 1
+      c(xx = (eta^(n - 1) - 3) / 2, xy = (rho * eta^(n - 2) - 2 - rho) / 2)
+    },
+    quaternion = c(xx = -1, xy = -(3 + rho) / 6),
+    octonion = {
+      alpha <- (5 * j - 1) / 4
+      beta <- -(1 + j) / 4
+      c(xx = 8 / 5 * alpha^(n - 1) + 4 * beta^(n - 1) - 3 / 5,
+        xy = -(5 + rho) / 20 + 4 / 5 * rho * alpha^(n - 2))
+    }
+  )
+  factors * c(c4 / (rank * n), (n - 1) * c4 / (rank * n^2))
+}
+
 #' @export
 print.fgn_parity <- function(x, ...) {
   cat("<fgn_parity> Axial Parity Law (ideal model, ", x$shift, " shift)\n", sep = "")
   cat(sprintf("  lag m = %g, n = %d, rank R = %d, d = %d (%s)\n", x$lag, x$n, x$rank, x$d, x$model))
-  cat(sprintf("  leading prediction  (1+(-1)^m J)/(dR) + nu/(2 mu^2 n)%s : %.6f\n",
-              if (x$shift == "independent") "/R" else "", x$leading))
+  cat(sprintf("  Fixed-rank dimension limit                            %.6f\n", x$leading_asymptotic))
+  cat(sprintf("  Asymptotic with phase correction                      %.6f\n", x$asymptotic_with_phase))
   cat(sprintf("  E C^2 (exact)                                       : %.6g\n", x$expected_c2))
   cat(sprintf("  ratio with fourth cumulants set to zero             : %.6f\n", x$ratio_without_cumulants))
+  if (!is.na(x$ratio_exact)) {
+    cat(sprintf("  Finite-dimensional ratio including cumulants          %.6f\n", x$ratio_exact))
+  }
   if (!is.na(x$cumulant_bound)) {
     cat(sprintf("  bound on each omitted cumulant                      : %.4g\n", x$cumulant_bound))
   }

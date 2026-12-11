@@ -298,9 +298,10 @@ fgn_energy <- function(noise, n, axis = 1, B = 100, points = 2000, spacing = 0.3
 #' `"independent"` it also compares common versus independent rank shifts.
 #'
 #' **Seeded measurements and ideal predictions are different things.** The `measured` columns come from the seeded
-#' hash implementation averaged over `B` draws; the `leading` and `exact_no_cumulants` columns are the
-#' ideal model's formulas. They are expected to be close for large dimension and ensembles, not equal. Octonion
-#' rows exist only for `rank = 1`, the only rank the sampler implements.
+#' hash implementation averaged over `B` draws. The ideal columns are `leading_asymptotic`,
+#' `asymptotic_with_phase` (also `leading`), `exact_no_cumulants` (the finite-dimensional
+#' approximation) and `finite_exact` (including averaged conditional cumulants).
+#' Octonion rows exist only for `rank = 1`, the only rank the sampler implements.
 #'
 #' @param models Architectures to compare.
 #' @param ranks Ranks to compare.
@@ -334,7 +335,10 @@ fgn_parity_study <- function(models = c("scalar", "quaternion"), ranks = c(1, 4)
           lower = if (is.null(res$ci)) NA_real_ else res$ci[1L],
           upper = if (is.null(res$ci)) NA_real_ else res$ci[2L],
           leading = res$prediction$leading,
-          exact_no_cumulants = res$prediction$ratio_without_cumulants
+          exact_no_cumulants = res$prediction$ratio_without_cumulants,
+          leading_asymptotic = res$prediction$leading_asymptotic,
+          asymptotic_with_phase = res$prediction$asymptotic_with_phase,
+          finite_exact = res$prediction$ratio_exact
         )
       }
     }
