@@ -1,10 +1,10 @@
 # factorizednoise 0.1.0 final release audit
 
-## READY WITH RESTRICTIONS
+## READY
 
 The release audit ran on Windows 11 x64 with R 4.6.1, Rtools45 and Rust 1.100.1.
-GitHub Actions validated five package jobs across Windows x86-64, Linux x86-64 and macOS
-Apple Silicon. Intel macOS validation is still in R setup. The package remains **READY WITH RESTRICTIONS**.
+GitHub Actions passed all seven package and Rust lint jobs and all four strict golden jobs,
+including the macOS Intel jobs on R 4.6.2.
 
 ## Scientific findings
 
@@ -108,7 +108,7 @@ installed. The action's error names qpdf, but the command also installs pkgconfi
 checkbashisms and Ghostscript. Its ordinary log suppresses Homebrew's output, so the exact
 failing formula is unconfirmed. Homebrew currently publishes no Intel macOS bottle for
 qpdf or Ghostscript. The two independent failures reproduced the setup problem on the
-same Intel runner label. The corrected workflows will run on fresh Intel VMs.
+same runner image, 20261207.0896.2. The two corrected runs used fresh Intel VMs.
 [setup-r source](https://raw.githubusercontent.com/r-lib/actions/v2/setup-r/src/installer.ts) ·
 [Upstream issue](https://github.com/r-lib/actions/issues/948) ·
 [qpdf bottles](https://formulae.brew.sh/formula/qpdf) ·
@@ -123,7 +123,16 @@ setup and check jobs have overall timeouts.
 [CRAN Intel binary](https://cran.r-project.org/bin/macosx/) ·
 [setup-r inputs](https://raw.githubusercontent.com/r-lib/actions/v2/setup-r/action.yml)
 
-Verification of the corrected workflows is pending.
+On workflow commit `8cd9ef60094725d34f9e51e9a039715dca212b89`, the corrected [package
+matrix](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959487345) passed
+**7/7**, and the corrected [strict matrix](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959507082)
+passed **4/4**.
+
+| Intel job | Verified result |
+|---|---|
+| [Package checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959487345/job/150585120560) | R 4.6.2 x86-64. R CMD check status OK, six HTML vignettes, both artifact scans passed, 544 installed expectations with no failures, skips, errors or warnings. |
+| [Strict golden checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959507082/job/150585187533) | R 4.6.2 x86-64. 263 golden expectations passed with zero failures and errors using the existing bitwise and tolerance contract. |
+
 ## Artifacts and registry
 
 - Source package `../factorizednoise-r-dist/factorizednoise_0.1.0.tar.gz`.

@@ -1,6 +1,6 @@
 # Release checklist for factorizednoise 0.1.0
 
-**READY WITH RESTRICTIONS** pending Intel macOS CI.
+**READY**. The corrected package matrix passed 7/7 and the strict matrix passed 4/4.
 
 ## Verified locally on Windows 11 x64
 
@@ -26,13 +26,12 @@
 - [x] Verified the rendered README, three gallery images, repository description and topics.
 - [x] Passed six-vignette builds, clean installs, installed suites, golden tests, full R checks and artifact scans on Windows and Linux (release and oldrel) and Apple Silicon (release).
 - [x] Passed strict golden tests on Windows, Linux and Apple Silicon.
-- [ ] Intel macOS package and strict golden validation. The original jobs failed in Homebrew during R setup. Verification of the signed Intel R installer is pending.
+- [x] Verified the signed CRAN R 4.6.2 Intel setup, six HTML vignettes, ordinary R CMD check, clean installed suite, both artifact scans and strict golden tests on macOS Intel.
 
-[Package checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204) · [Strict golden checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915)
+[Package checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959487345) · [Strict golden checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48959507082)
 
-## Release restrictions
+## Future release verification
 
-- [ ] Complete Intel macOS CI.
 - [ ] R-universe build and installation from the future published release.
 
 No release tag, GitHub Release, registry modification or CRAN submission was performed.
