@@ -85,7 +85,7 @@ passed formatting and Clippy with warnings denied.
 | [Linux x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537335) | 4.6.2 | OK | 544 | Pass | 6 | Pass |
 | [Linux x86-64](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537197) | 4.5.3 | OK | 544 | Pass | 6 | Pass |
 | [macOS Apple Silicon](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537427) | 4.6.2 | OK | 544 | Pass | 6 | Pass |
-| [macOS Intel](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537216) | Release | Pending in R setup | Pending | Pending | Pending | Pending |
+| [macOS Intel](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/job/150143537216) | 4.6.2 requested | Failed in R setup | Not run | Not run | Not run | Not run |
 
 Each completed installed suite reported zero failures, skips, errors and warnings across
 51 test blocks. The tolerance remains `1e-12` on all platforms. The strict workflow passed
@@ -93,13 +93,37 @@ Each completed installed suite reported zero failures, skips, errors and warning
 [Linux](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143541424)
 and [macOS Apple Silicon](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143542224).
 The [Intel strict job](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915/job/150143542227)
-is pending in R setup. The strict tests compare Scalar and Octonion bitwise and retain the
+failed in R setup. The strict tests compare Scalar and Octonion bitwise and retain the
 existing tolerance for Quaternion. The Ubuntu release build uploaded the
 [source tarball](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204/artifacts/16546843044).
 
 The local Windows pre-push run repeated the source build, full check, installed tests, Rust lint,
 strict golden tests, and both artifact scans successfully.
 
+### macOS Intel setup remediation
+
+On the original commit, the Intel package and strict jobs spent approximately 144 and 91
+minutes in setup, respectively. Both failed in the same Homebrew command before R was
+installed. The action's error names qpdf, but the command also installs pkgconfig,
+checkbashisms and Ghostscript. Its ordinary log suppresses Homebrew's output, so the exact
+failing formula is unconfirmed. Homebrew currently publishes no Intel macOS bottle for
+qpdf or Ghostscript. The two independent failures reproduced the setup problem on the
+same Intel runner label. The corrected workflows will run on fresh Intel VMs.
+[setup-r source](https://raw.githubusercontent.com/r-lib/actions/v2/setup-r/src/installer.ts) ·
+[Upstream issue](https://github.com/r-lib/actions/issues/948) ·
+[qpdf bottles](https://formulae.brew.sh/formula/qpdf) ·
+[Ghostscript bottles](https://formulae.brew.sh/formula/ghostscript)
+
+The Intel jobs install CRAN's signed R 4.6.2 x86-64 binary, verify the published checksum
+and running architecture, and then use the action's existing-installation mode.
+The package workflow performs ordinary R checks and builds HTML vignettes. The strict
+workflow runs the installed golden tests. Both keep every matrix entry and the existing
+numerical checks. R setup and dependency installation now have step timeouts, and
+setup and check jobs have overall timeouts.
+[CRAN Intel binary](https://cran.r-project.org/bin/macosx/) ·
+[setup-r inputs](https://raw.githubusercontent.com/r-lib/actions/v2/setup-r/action.yml)
+
+Verification of the corrected workflows is pending.
 ## Artifacts and registry
 
 - Source package `../factorizednoise-r-dist/factorizednoise_0.1.0.tar.gz`.

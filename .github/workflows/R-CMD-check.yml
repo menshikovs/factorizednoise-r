@@ -12,12 +12,14 @@ permissions:
 jobs:
   rust-lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 15
         with:
           use-public-rspm: true
       - name: cargo fmt
@@ -30,6 +32,7 @@ jobs:
   check:
     name: ${{ matrix.os }} (R ${{ matrix.r }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -50,11 +53,21 @@ jobs:
         if: runner.os == 'Windows'
         run: rustup target add x86_64-pc-windows-gnu
       - uses: r-lib/actions/setup-pandoc@v2
+        timeout-minutes: 10
+      - name: Install signed CRAN R binary (macOS Intel)
+        if: matrix.os == 'macos-15-intel'
+        id: intel-r
+        timeout-minutes: 10
+        shell: bash
+        run: bash .github/scripts/setup-intel-r.sh
       - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 15
         with:
-          r-version: ${{ matrix.r }}
+          r-version: ${{ steps.intel-r.outputs.version || matrix.r }}
+          install-r: ${{ matrix.os != 'macos-15-intel' }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
+        timeout-minutes: 25
         with:
           extra-packages: any::rcmdcheck, any::jsonlite, any::testthat, any::knitr, any::rmarkdown
           needs: check

@@ -26,7 +26,7 @@
 - [x] Verified the rendered README, three gallery images, repository description and topics.
 - [x] Passed six-vignette builds, clean installs, installed suites, golden tests, full R checks and artifact scans on Windows and Linux (release and oldrel) and Apple Silicon (release).
 - [x] Passed strict golden tests on Windows, Linux and Apple Silicon.
-- [ ] Intel macOS package and strict golden validation. Both jobs remain in R setup.
+- [ ] Intel macOS package and strict golden validation. The original jobs failed in Homebrew during R setup. Verification of the signed Intel R installer is pending.
 
 [Package checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830567204) · [Strict golden checks](https://github.com/menshikovs/factorizednoise-r/actions/runs/48830558915)
 
