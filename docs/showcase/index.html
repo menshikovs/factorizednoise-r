@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>factorizednoise · Procedural gallery</title>
+<style>
+:root{color-scheme:dark;--ink:#edf2ed;--muted:#aec0be;--base:#0d1920;--card:#15262e;--accent:#f0d7a4}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 24px 58px}a{color:inherit}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+nav{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem}
+header{padding:42px 0 25px;max-width:810px}h1{font-size:clamp(2rem,6vw,4.2rem);line-height:1.04;letter-spacing:-.055em;margin:0 0 14px}
+h2{font-size:1.14rem;margin:0 0 4px}p{margin:0;color:var(--muted)}header p{font-size:1.06rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid #293d45;border-radius:12px;overflow:hidden}
+.card a{display:block;text-decoration:none}.card a:hover h2{color:var(--accent)}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#111d29}
+.card div{padding:13px 17px 17px}small{display:block;color:var(--accent);margin-bottom:3px}
+footer{margin-top:24px;color:var(--muted)}
+@media(max-width:640px){.grid{grid-template-columns:1fr}main{padding:22px 15px 40px}header{padding-top:30px}}
+</style>
+</head>
+<body><main>
+<nav><a href="https://github.com/menshikovs/factorizednoise-r">factorizednoise for R</a><a href="README.md">Reproduce the scenes</a></nav>
+<header><h1>Procedural gallery</h1><p>Explore mountains, a planet, caves and clouds. The 3D views use precomputed FGN samples and open offline.</p></header>
+<section class="grid" aria-label="Procedural examples">
+<article class="card"><a href="interactive/terrain.html"><img src="images/terrain.png" alt="Snow-colored ridges above green alpine valleys"><div><small>Interactive 3D</small><h2>Alpine ridgeline</h2><p>Six ridged octaves on a 3D field slice.</p></div></a></article>
+<article class="card"><a href="interactive/planet.html"><img src="images/planet.png" alt="Spherical planet with seas and mountain belts"><div><small>Interactive 3D</small><h2>Pelagic world</h2><p>Continents sampled in Cartesian coordinates on a closed sphere.</p></div></a></article>
+<article class="card"><a href="interactive/caves.html"><img loading="lazy" src="images/caves.png" alt="Warm lit branching chambers and cave passages"><div><small>Interactive 3D</small><h2>Subterranean chambers</h2><p>A threshold surface in a sampled 3D density field.</p></div></a></article>
+<article class="card"><a href="interactive/clouds.html"><img loading="lazy" src="images/clouds.png" alt="Layered cumulus density against blue"><div><small>Interactive 3D</small><h2>Cumulus volume</h2><p>Translucent density bands from a full 3D grid.</p></div></a></article>
+<article class="card"><a href="animations/high-dimensions.gif"><img loading="lazy" src="images/high-dimensions.png" alt="Texture frames from 16- and 128-dimensional fields"><div><small>Animation</small><h2>Two slices, many controls</h2><p>Watch two hidden coordinates drive the fields.</p></div></a></article>
+<article class="card"><a href="animations/seamless.gif"><img loading="lazy" src="images/seamless.png" alt="Green and gold procedural texture"><div><small>Animation</small><h2>Seamless texture</h2><p>A circular path closes the loop in the input space.</p></div></a></article>
+<article class="card"><a href="images/architectures.png"><img loading="lazy" src="images/architectures.png" alt="Scalar, quaternion and octonion textures on a shared color scale"><div><small>Comparison</small><h2>Three architectures</h2><p>Match the coordinates and display scale.</p></div></a></article>
+<article class="card"><a href="images/ranks.png"><img loading="lazy" src="images/ranks.png" alt="Scalar texture at ranks one, four and sixteen"><div><small>Comparison</small><h2>Three ranks</h2><p>Compare the effect of additional scalar ranks.</p></div></a></article>
+</section>
+<footer><a href="../gallery/10_axial_parity.png">Axial Parity Law figure</a> · <a href="../statistical-audit.md">Scientific analysis</a></footer>
+</main></body></html>
